@@ -20,6 +20,10 @@ A personal workspace for learning, experimentation, and development.
 - [USB](learning/embedded/usb.md) ([日本語](learning/embedded/usb_jp.md)) — USB 2.0/3.x/Type-C pins, CC detection, enumeration, descriptors, transfer types, and host/device mode on Jetson.
 - [MIPI CSI-2](learning/embedded/mipi_csi.md) ([日本語](learning/embedded/mipi_csi_jp.md)) — camera connector pins, D-PHY/C-PHY, CSI-2 packets, bandwidth, and camera bring-up on Jetson.
 
+### English Learning Guides
+
+- [English grammar overview](learning/english/grammar_overview.md) ([日本語](learning/english/grammar_overview_jp.md)) — the five sentence patterns, tense and aspect, modals, voice, conditionals, verbals, clauses, articles, comparison, and special constructions, with short examples.
+
 ### Projects
 
 - [BLOCKWAVE](projects/blockwave/README.md) ([日本語](projects/blockwave/README_jp.md)) — a TypeScript falling-block puzzle game for the browser and terminal, with a shared engine, touch controls, and automated tests.

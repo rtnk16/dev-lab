@@ -20,6 +20,10 @@
 - [USB](learning/embedded/usb_jp.md)（[English](learning/embedded/usb.md)）— USB 2.0/3.x/Type-Cのピン、CCによる検出、列挙、ディスクリプタ、転送の種類、Jetsonのホスト／デバイスモードを説明します。
 - [MIPI CSI-2](learning/embedded/mipi_csi_jp.md)（[English](learning/embedded/mipi_csi.md)）— カメラコネクタのピン、D-PHY/C-PHY、CSI-2のパケット、帯域、Jetsonでのカメラの立ち上げを説明します。
 
+### 英語学習ガイド
+
+- [英語の文法の全体像](learning/english/grammar_overview_jp.md)（[English](learning/english/grammar_overview.md)）— 5文型、時制と相、助動詞、態、仮定法、準動詞、節、冠詞、比較、特殊な構文を短い例文付きでまとめます。
+
 ### プロジェクト
 
 - [BLOCKWAVE](projects/blockwave/README_jp.md)（[English](projects/blockwave/README.md)）— 共通エンジン、タッチ操作、自動テストを備えた、ブラウザとターミナルで遊べるTypeScriptの落ち物パズルゲームです。
