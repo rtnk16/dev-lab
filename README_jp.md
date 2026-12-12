@@ -19,6 +19,7 @@
 - [UART](learning/embedded/uart_jp.md)（[English](learning/embedded/uart.md)）— フレーム形式、ボーレートの許容誤差、フロー制御、RS-232/RS-485、`termios`の使い方を説明します。
 - [USB](learning/embedded/usb_jp.md)（[English](learning/embedded/usb.md)）— USB 2.0/3.x/Type-Cのピン、CCによる検出、列挙、ディスクリプタ、転送の種類、Jetsonのホスト／デバイスモードを説明します。
 - [MIPI CSI-2](learning/embedded/mipi_csi_jp.md)（[English](learning/embedded/mipi_csi.md)）— カメラコネクタのピン、D-PHY/C-PHY、CSI-2のパケット、帯域、Jetsonでのカメラの立ち上げを説明します。
+- [デバイスツリーとオーバーレイ](learning/embedded/device_tree_jp.md)（[English](learning/embedded/device_tree.md)）— DTS/DTB/DTBO、`dtc`、Jetsonが起動時にオーバーレイを適用する仕組み、`jetson-io`用のオーバーレイの書き方、PWMやカメラの設定とのつながりを説明します。
 
 ### プロジェクト
 
