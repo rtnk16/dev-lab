@@ -10,6 +10,7 @@ A personal workspace for learning, experimentation, and development.
 
 - [Local LLM inference environments](learning/ai/local_llm_environment.md) ([日本語](learning/ai/local_llm_environment_jp.md)) — GPU/VRAM/bandwidth, RTX and DGX examples, inference engines, open-weight models, and setup examples.
 - [AI agent architecture](learning/ai/agent_architecture.md) ([日本語](learning/ai/agent_architecture_jp.md)) — an overview diagram followed by components, execution environments, I/O, and customization mechanisms; diagrams are embedded Mermaid.
+- [Physical AI overview](learning/ai/physical_ai_overview.md) ([日本語](learning/ai/physical_ai_overview_jp.md)) — the perception, planning, and control loop, and where VLA models, world models, sim-to-real transfer, training data, and edge computers such as Jetson fit.
 
 ### Embedded Learning Guides
 

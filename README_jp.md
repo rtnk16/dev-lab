@@ -10,6 +10,7 @@
 
 - [ローカルLLMの推論環境](learning/ai/local_llm_environment_jp.md)（[English](learning/ai/local_llm_environment.md)）— GPU・VRAM・帯域、RTX・DGXの具体例、推論エンジン、オープンウェイトモデル、導入例を解説します。
 - [AIエージェントのアーキテクチャ](learning/ai/agent_architecture_jp.md)（[English](learning/ai/agent_architecture.md)）— 全体像の図から、各コンポーネントの実行環境・入出力・カスタマイズ機能へ進みます。図は本文内のMermaidで記述しています。
+- [フィジカルAIの全体像](learning/ai/physical_ai_overview_jp.md)（[English](learning/ai/physical_ai_overview.md)）— 知覚・計画・制御のループと、VLAモデル、世界モデル、Sim2Real、学習データ、Jetsonなどのエッジコンピューターの位置づけを説明します。
 
 ### 組み込み学習ガイド
 
