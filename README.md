@@ -19,6 +19,7 @@ A personal workspace for learning, experimentation, and development.
 - [UART](learning/embedded/uart.md) ([日本語](learning/embedded/uart_jp.md)) — frame format, baud rate tolerance, flow control, RS-232/RS-485, and `termios` usage.
 - [USB](learning/embedded/usb.md) ([日本語](learning/embedded/usb_jp.md)) — USB 2.0/3.x/Type-C pins, CC detection, enumeration, descriptors, transfer types, and host/device mode on Jetson.
 - [MIPI CSI-2](learning/embedded/mipi_csi.md) ([日本語](learning/embedded/mipi_csi_jp.md)) — camera connector pins, D-PHY/C-PHY, CSI-2 packets, bandwidth, and camera bring-up on Jetson.
+- [Device tree and overlays](learning/embedded/device_tree.md) ([日本語](learning/embedded/device_tree_jp.md)) — DTS/DTB/DTBO, `dtc`, how Jetson applies overlays at boot, writing overlays for `jetson-io`, and the link to PWM and camera settings.
 
 ### Projects
 
