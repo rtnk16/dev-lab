@@ -68,4 +68,4 @@ dev-lab/
 └── README.md             This file (Japanese: README_jp.md)
 ```
 
-- Naming and placement rules are in [Organization and Naming](CLAUDE.md#organization-and-naming).
+- Naming and placement rules are in [Layout](CLAUDE.md#layout).
