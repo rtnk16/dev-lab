@@ -35,7 +35,6 @@ A personal workspace for learning, experimentation, and development.
 
 - Shared settings live in `.claude/settings.json`: read-only Git and validation commands are pre-allowed, and a `Stop` hook runs the documentation check when Claude finishes a turn.
 - Put personal overrides in `.claude/settings.local.json` or `CLAUDE.local.md`; both are ignored by Git.
-- Run project skills with a slash command. For example, `/learning-note` creates or updates bilingual learning notes; see [its procedure](.claude/skills/learning-note/SKILL.md) ([日本語](.claude/skills/learning-note/SKILL_jp.md)).
 
 ## Validation
 
@@ -59,7 +58,7 @@ A personal workspace for learning, experimentation, and development.
 
 ```text
 dev-lab/
-├── .claude/              Claude Code settings and project skills
+├── .claude/              Claude Code settings
 ├── .github/workflows/    GitHub Actions checks
 ├── learning/<topic>/     Learning notes, one English/Japanese pair per subject
 ├── projects/<name>/      Applications, each with its own README pair
@@ -68,4 +67,4 @@ dev-lab/
 └── README.md             This file (Japanese: README_jp.md)
 ```
 
-- Naming and placement rules are in [Organization and Naming](CLAUDE.md#organization-and-naming).
+- Naming and placement rules are in [Layout](CLAUDE.md#layout).
