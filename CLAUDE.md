@@ -9,7 +9,8 @@ A personal workspace for learning, experiments, and development. These are the o
 - Write authored documents in English with a Japanese translation beside them (`README.md` → `README_jp.md`). Link the two to each other and update both in the same commit.
 - Translate prose only; keep code, commands, paths, and identifiers unchanged. In Japanese, put no space between Japanese characters and adjacent half-width text (`Claude Codeの設定`).
 - Keep diagrams inside Markdown (Mermaid, ASCII trees). Link each learning note and application README back to the root README in the same language.
-- For learning notes, use the [`learning-note` skill](.claude/skills/learning-note/SKILL.md).
+- In learning notes, show the whole first (an overall diagram and its explanation), then explain each part with concrete examples.
+- In learning notes, cite sources and distinguish facts, interpretation, and anything unverified.
 
 ## Applications
 
