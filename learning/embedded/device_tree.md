@@ -2,89 +2,49 @@
 
 [日本語](device_tree_jp.md) · [Repository](../../README.md) · [Jetson AGX Orin peripherals](jetson_agx_orin_peripherals.md)
 
-What a device tree is, how its source and binary forms relate, how an overlay changes it without rebuilding the whole tree, and how Jetson AGX Orin loads both at boot. The last sections connect this to the 40-pin header pin settings (for example PWM) and to camera (MIPI CSI-2) configuration.
+This note explains what a device tree is, how an overlay changes it, and how Jetson AGX Orin applies both at boot. It is for engineers who know embedded hardware but are new to device trees. The later sections cover the 40-pin header (for example PWM) and camera (MIPI CSI-2) settings.
 
 In short:
 
-- A device tree is a parts list and wiring table for the board. The kernel reads it at boot to know which hardware exists.
-- An overlay is a small patch to that table, for example "turn on this PWM controller".
-- On Jetson, `jetson-io` can create overlays for common 40-pin header functions. Changes take effect after a reboot.
-
-Terms used below:
-
-- **Device tree:** a tree of named nodes with named properties that describes hardware the kernel cannot discover on its own: which controllers exist, their register addresses, interrupts, clocks, and how pins are used.
-- **DTS / DTSI:** the human-readable source. `.dts` is a complete board description; `.dtsi` is an include file, usually for an SoC or a module, that several boards share.
-- **DTB:** the compiled binary (Flattened Device Tree, FDT) that the bootloader passes to the kernel.
-- **Overlay (DTBO):** a small compiled fragment that adds or changes nodes and properties in a base DTB. Its source usually ends in `.dtso` or `.dts`, and the binary ends in `.dtbo`.
-- **dtc:** the Device Tree Compiler. It converts DTS to DTB and back.
-- **`compatible`:** the property a driver matches on, such as `"vendor,example-pwm"`. Values go from most specific to least specific.
-- **`status`:** `"okay"` enables a node and `"disabled"` turns it off. A disabled node gets no device and no driver.
-- **Label and phandle:** a label (`pwm1:`) names a node in the source; a phandle is the number the binary uses when one node refers to another (`pwms = <&pwm1 0 20000000>`).
-- **Pinmux:** the setting that decides which function (GPIO, PWM, SPI, and so on) a multi-function pin uses. On Jetson it is also described in the device tree.
+- **A device tree is a parts list and wiring table for the board.** It tells the kernel about hardware that the kernel cannot discover on its own.
+- **An overlay is a small patch to that table,** for example "turn on this PWM controller".
+- **On Jetson, the boot firmware applies the overlay before Linux starts,** so changes take effect after a reboot. `jetson-io` can create overlays for common 40-pin header functions.
 
 ## Overall structure
 
+This is what happens when you enable a PWM controller with an overlay:
+
 ```mermaid
-flowchart LR
-    subgraph HOST["Build or edit (host PC or the Jetson itself)"]
-        DTS["Base source<br/>SoC .dtsi + board .dts"]
-        DTSO["Overlay source<br/>.dts with /plugin/"]
-        DTC1["dtc"]
-        DTC2["dtc -@"]
-        DTS --> DTC1
-        DTSO --> DTC2
-    end
-    subgraph STORE["Stored on the Jetson"]
-        DTB["Base DTB<br/>kernel-dtb partition<br/>or /boot/dtb/"]
-        DTBO["Overlay DTBO<br/>/boot/*.dtbo"]
-    end
-    subgraph BOOT["Boot"]
-        UEFI["UEFI / L4TLauncher<br/>reads extlinux.conf"]
-        LIVE["Merged tree<br/>passed to the kernel"]
-    end
-    subgraph LINUX["Linux"]
-        CORE["Kernel OF core<br/>creates devices"]
-        DRV["Drivers bind by compatible<br/>pwm, spi, camera sensor"]
-        NODES["Device nodes<br/>/sys/class/pwm, /dev/spidev*, /dev/video*"]
-        FS["/sys/firmware/devicetree/base<br/>read-only view"]
-    end
-    DTC1 --> DTB
-    DTC2 --> DTBO
-    DTB --> UEFI
-    DTBO -->|"applied at boot"| UEFI
-    UEFI --> LIVE --> CORE --> DRV --> NODES
-    CORE -.-> FS
+flowchart TB
+    DTB["<b>Base DTB</b><br/>PWM controller: disabled"]
+    DTBO["<b>Overlay (DTBO)</b><br/>change it to okay"]
+    MERGE["<b>1. Boot firmware</b><br/>merges the two"]
+    KERNEL["<b>2. Linux kernel</b><br/>creates a PWM device"]
+    DRIVER["<b>3. PWM driver</b><br/>starts controlling the device"]
+    APP["<b>4. Application</b><br/>uses PWM through /sys/class/pwm"]
+    DTB --> MERGE
+    DTBO --> MERGE
+    MERGE -->|"one merged tree"| KERNEL --> DRIVER --> APP
 ```
 
-Read the diagram from left to right. Source files are compiled by `dtc` into binaries, the binaries are stored on the Jetson, the boot firmware picks a base DTB and applies any overlays, and the kernel receives one merged tree. The kernel creates a device for every enabled node, and a driver whose `compatible` list matches binds to it and exposes device nodes. The dotted arrow is a view: you can read the tree the kernel actually got, but you cannot change hardware by writing there.
+The arrows show the order of events at boot. The two boxes at the top are files stored on the Jetson. The firmware merges them, and the kernel sees only the result:
 
-The smallest useful overlay changes one property:
-
-| Stage | Contents of the `pwm1` node |
+| Stage | Contents of the PWM controller entry |
 |---|---|
 | Base DTB | `status = "disabled"` (other properties omitted) |
 | Overlay | `&pwm1 { status = "okay"; };` |
 | Merged tree | `status = "okay"`; every other property stays as in the base |
 
-The kernel sees only the merged tree, so it creates the PWM device. [The offline example](#example-merging-an-overlay-offline) runs the same change with real commands.
+Two points follow from this:
 
-Main points:
+- **A device tree is data, not code.** It tells existing drivers what hardware is present and how it is wired. If the driver itself is missing, the device tree cannot fix that.
+- **An overlay changes the base tree; it does not replace it.** One base DTB with several small overlays is easier to maintain than several full copies of the DTB.
 
-- **The device tree is data, not code.** It tells existing drivers what hardware is present and how it is wired. A missing driver cannot be fixed by the device tree alone.
-- **Changes apply at the next boot.** On Jetson, the firmware merges overlays before Linux starts. The kernel has an in-kernel overlay API, but it is used by drivers, not by an end-user tool.
-- **An overlay changes the base tree; it does not replace it.** It can add nodes, add or change properties, and set `status`. One base DTB with several small overlays is easier to maintain than several full copies of the DTB.
+The rest of this note follows the same order: write the files, let the firmware merge them, and check the result in Linux.
 
-## Components
+## Writing a device tree: DTS
 
-### Source: DTS and DTSI
-
-- **Responsibility:** describe the hardware in a readable form.
-- **Implementation form:** text files. NVIDIA's sources for Jetson ship with the Jetson Linux kernel sources (the files for AGX Orin start with `tegra234-`).
-- **Execution environment:** compiled on a host PC (or on the Jetson); never run.
-- **Input / output:** input is the hardware design; output is a DTB after compilation.
-- **Loading / invocation:** a board `.dts` includes the SoC and module `.dtsi` files with `#include`, then refers to their nodes by label to fill in board details.
-
-A small example in the style the kernel's coding style document recommends (`compatible` first, `status` last):
+A device tree is written as text called **DTS** (Device Tree Source). It is a tree of **nodes**, usually one per piece of hardware, and each node has **properties**:
 
 ```dts
 /* soc.dtsi: the SoC defines the controller but leaves it off */
@@ -101,15 +61,32 @@ pwm1: pwm@3280000 {
 };
 ```
 
-The node name `pwm@3280000` is a generic name plus the unit address (the first `reg` address). The values here are illustrative; take real addresses and `compatible` strings from NVIDIA's sources.
+| Part | Meaning |
+|---|---|
+| `pwm1:` | A **label**: a name for referring to this node from elsewhere in the source, as `&pwm1` |
+| `pwm@3280000` | The node name: a generic name plus the first address in `reg` |
+| `compatible` | The name a driver looks for. When there are several, they go from most specific to least specific |
+| `reg` | The register address and size |
+| `#pwm-cells` | How many values another node must give when it refers to this PWM controller |
+| `status` | `"okay"` enables the node; `"disabled"` means no device is created and no driver is used |
 
-### Compiler: dtc
+The example has two parts because the source is split between files. A `.dtsi` file holds what several boards share, usually an SoC or a module. A `.dts` file describes one complete board: it takes in the `.dtsi` with `#include` and fills in the board's own details. Nodes can also describe interrupts, clocks, and how pins are used.
 
-- **Responsibility:** convert between source and binary, and check syntax.
-- **Implementation form:** the `dtc` command (package `device-tree-compiler` on Debian and Ubuntu). The same package has `fdtdump`, `fdtget`, and `fdtoverlay`.
-- **Execution environment:** host PC or the Jetson.
-- **Input / output:** DTS → DTB or DTBO, and also DTB → DTS for reading.
-- **Loading / invocation:** run by hand or by the kernel build.
+The values here are illustrative; take real addresses and `compatible` strings from NVIDIA's sources. They ship with the Jetson Linux kernel sources, and the files for AGX Orin start with `tegra234-`. The property order (`compatible` first, `status` last) follows the kernel's coding style document.
+
+## Compiling it: dtc
+
+The boot firmware and the kernel read a binary, not the text. The `dtc` command (Device Tree Compiler) converts between them:
+
+```mermaid
+flowchart LR
+    DTS["Base source<br/>.dts + .dtsi"] -->|"dtc -@"| DTB["Base DTB<br/>.dtb"]
+    DTSO["Overlay source<br/>.dts or .dtso"] -->|"dtc -@"| DTBO["Overlay<br/>.dtbo"]
+```
+
+You can run it on a host PC or on the Jetson. On Debian and Ubuntu it is in the `device-tree-compiler` package, together with `fdtdump`, `fdtget`, and `fdtoverlay`. The kernel build also runs it for you. The binary format is called Flattened Device Tree (FDT), which is where the `fdt` in these names comes from.
+
+To compile, and to turn a binary back into text for reading:
 
 ```bash
 dtc -I dts -O dtb -o board.dtb board.dts
@@ -119,19 +96,15 @@ dtc -I dts -O dtb -o board.dtb board.dts
 dtc -I dtb -O dts -o readable.dts board.dtb
 ```
 
-Expected result: the first command writes `board.dtb`; the second writes a readable `readable.dts`. Labels are gone in the decompiled file and references appear as phandle numbers. `dtc` prints warnings for questionable but valid structure; read them, but they do not stop the output.
+Expected result: the first command writes `board.dtb`; the second writes a readable `readable.dts`. `dtc` prints warnings for questionable but valid structure; read them, but they do not stop the output.
 
-`-@` matters for overlays: it adds a `__symbols__` node that records labels, so an overlay can refer to `&pwm1` by name. The kernel's overlay notes say that if the base tree was not compiled with `-@`, an overlay must use the full path instead of the label.
+**Labels normally disappear in the binary.** References such as `pwms = <&pwm1 0 20000000>` become numbers called **phandles**, so the decompiled file shows numbers instead of `&pwm1`. This matters for overlays, which look up nodes by label. The `-@` option keeps the labels by recording them in a `__symbols__` node. The kernel's overlay notes say that if the base tree was not compiled with `-@`, an overlay must use the full path instead of the label. That is why the diagram uses `-@` for both files.
 
-### Overlay: DTBO
+## Changing it: overlays
 
-- **Responsibility:** add or change parts of a base tree without rebuilding it.
-- **Implementation form:** a source file that starts with `/dts-v1/;` and `/plugin/;`, compiled with `dtc -@` to `.dtbo`.
-- **Execution environment:** stored in `/boot/` on Jetson and applied by the boot firmware.
-- **Input / output:** input is the base DTB and the overlay; output is a merged tree.
-- **Loading / invocation:** on Jetson, listed for the boot firmware by `jetson-io` or by the flash configuration (both described below).
+An overlay is a source file that starts with `/dts-v1/;` and `/plugin/;`, compiled with `dtc -@` to a `.dtbo` file. It can add nodes, add or change properties, and set `status`. There are two ways to say which node to change.
 
-There are two equivalent ways to write the target. The label form, which the kernel documentation prefers because it works wherever that label is in the base tree:
+**With a label.** The kernel documentation prefers this form because it works wherever that label is in the base tree:
 
 ```dts
 /dts-v1/;
@@ -142,7 +115,7 @@ There are two equivalent ways to write the target. The label form, which the ker
 };
 ```
 
-And the explicit fragment form, which NVIDIA's `jetson-io` examples use:
+**With an explicit fragment.** NVIDIA's `jetson-io` examples use this form:
 
 ```dts
 /dts-v1/;
@@ -158,28 +131,29 @@ And the explicit fragment form, which NVIDIA's `jetson-io` examples use:
 };
 ```
 
-`target-path` (or `target = <&label>`) says where to apply the change; everything inside `__overlay__` is merged into that node. The `&label { };` form is shorthand that `dtc` turns into a fragment.
+`target-path` (or `target = <&label>`) says where to apply the change, and everything inside `__overlay__` is merged into that node. The label form is shorthand: `dtc` turns it into a fragment like this one.
 
-### Boot-time application on Jetson
+## Applying it at boot on Jetson
 
-- **Responsibility:** choose the base DTB and apply overlays before Linux starts.
-- **Implementation form:** NVIDIA's UEFI firmware and its L4TLauncher boot application, which read `/boot/extlinux/extlinux.conf`.
-- **Execution environment:** boot firmware, before the kernel.
-- **Input / output:** input is a DTB and a list of DTBOs; output is the tree passed to the kernel.
-- **Loading / invocation:** runs on every boot.
+On every boot, NVIDIA's UEFI firmware and its boot application, L4TLauncher, run before the kernel. They read `/boot/extlinux/extlinux.conf`, choose a base DTB, apply the overlays, and pass the merged tree to the kernel.
 
-The *UEFI Adaptation* chapter of the Jetson Linux Developer Guide gives the order for the kernel DTB:
+**Which base DTB is used.** The *UEFI Adaptation* chapter of the Jetson Linux Developer Guide gives this order:
 
 1. The `FDT` line in `/boot/extlinux/extlinux.conf` on the root file system, if it names a usable file.
 2. Otherwise, the DTB in the A/B `kernel-dtb` partition on the boot device.
 3. Otherwise, the DTB that UEFI itself uses.
 
-Overlays reach the tree in two ways:
+**How to register an overlay.** There are two ways:
 
-- **At flash time:** the board configuration file used by `flash.sh` lists overlays in `OVERLAY_DTB_FILE`. NVIDIA's camera example adds `tegra234-p3737-camera-dual-imx274-overlay.dtbo` this way. An overlay can contain a `board_config` node (board IDs, ODM data, fuse information) so that it applies only to matching hardware.
-- **From the root file system:** `jetson-io` writes a `.dtbo` to `/boot/` and adds a new boot entry to `extlinux.conf`. The previous entries stay, so the boot menu can still start the old configuration. In JetPack 6, a boot entry lists overlays with an `OVERLAYS` line, and L4TLauncher applies them only when that entry also loads a DTB with `FDT`. This last detail comes from NVIDIA forum threads and the OE4T (OpenEmbedded for Tegra) documentation rather than from the Developer Guide; check your own `extlinux.conf` after running `jetson-io`.
+| | From the running system | At flash time |
+|---|---|---|
+| Suited to | Trying settings on a Developer Kit | Building a custom board or a fixed product configuration |
+| How | `jetson-io` writes a `.dtbo` to `/boot/` and adds a boot entry to `extlinux.conf` | List it in `OVERLAY_DTB_FILE` in the board configuration file used by `flash.sh` |
+| Good to know | The previous entries stay, so the boot menu can still start the old configuration | A `board_config` node (board IDs, ODM data, fuse information) can limit the overlay to matching hardware |
 
-A typical entry looks like this (paths and file names differ by release; this is an illustration, not a copy of a real file):
+NVIDIA's camera example uses the flash-time way to add `tegra234-p3737-camera-dual-imx274-overlay.dtbo`.
+
+A boot entry that uses an overlay looks like this (paths and file names differ by release; this is an illustration, not a copy of a real file):
 
 ```text
 LABEL JetsonIO
@@ -191,22 +165,19 @@ LABEL JetsonIO
     OVERLAYS /boot/jetson-io-hdr40-user-custom.dtbo
 ```
 
-### Kernel: devices and drivers
+The two lines to look at are `FDT` (the base) and `OVERLAYS` (the changes). In JetPack 6, L4TLauncher applies `OVERLAYS` only when the same entry also has `FDT`. This detail comes from NVIDIA forum threads and the OE4T (OpenEmbedded for Tegra) documentation rather than from the Developer Guide; check your own `extlinux.conf` after running `jetson-io`.
 
-- **Responsibility:** turn enabled nodes into devices and bind drivers.
-- **Implementation form:** the kernel's Open Firmware (OF) core and each subsystem (PWM, SPI, I2C, V4L2).
-- **Execution environment:** Linux kernel.
-- **Input / output:** input is the merged tree; output is bound drivers and device nodes for user space.
-- **Loading / invocation:** at boot, the kernel walks the tree. For each node with `status = "okay"` (or no `status`), it creates a device; a driver whose match table lists one of the node's `compatible` strings probes it.
+The kernel also has an API for applying overlays, but it is used by drivers and is not a tool for end users.
 
-For example, enabling the PWM controller node makes the PWM driver probe it, and `/sys/class/pwm/pwmchipN` appears. If the driver is missing or the probe fails, the node is still in the tree but no device node appears; `dmesg` shows the reason.
+## Using it in Linux
 
-### Live view: /sys/firmware/devicetree/base
+At boot, the kernel walks the merged tree and creates a device for each node with `status = "okay"` (or with no `status`). A driver that lists one of the node's `compatible` strings is then matched to the device and initializes it. This step is called **probe**.
 
-- **Responsibility:** show the tree the kernel actually received, after overlays.
-- **Implementation form:** a read-only directory tree: one directory per node and one file per property. `/proc/device-tree` points to the same place.
-- **Execution environment:** Linux (sysfs).
-- **Loading / invocation:** read with ordinary tools or convert back to DTS.
+For example, enabling the PWM controller node makes the PWM driver probe it, and `/sys/class/pwm/pwmchipN` appears. SPI, I2C, and cameras work the same way. If the driver is missing or the probe fails, the node is still in the tree but no device node appears; `dmesg` shows the reason.
+
+### Checking the tree the kernel received
+
+`/sys/firmware/devicetree/base` shows the tree after overlays, with one directory per node and one file per property. `/proc/device-tree` points to the same place. It is read-only: you cannot change hardware by writing there.
 
 ```bash
 cat /sys/firmware/devicetree/base/compatible
@@ -219,6 +190,8 @@ dtc -I fs -O dts -o running.dts /sys/firmware/devicetree/base
 Expected result: the first command prints the board's `compatible` strings separated by NUL characters (they may run together on the screen). The Developer Guide uses it to find the value a custom overlay needs. The second command writes the whole running tree as `running.dts`, which is the most reliable way to check that an overlay was applied.
 
 ## Configuring the 40-pin header with jetson-io
+
+Many header pins can serve several functions. The setting that chooses one of them (GPIO, PWM, SPI, and so on) is called **pinmux**, and on Jetson it is also described in the device tree.
 
 `jetson-io` (in `/opt/nvidia/jetson-io/`) changes header pin functions by generating a DTB or DTBO and a boot entry; the change applies after a reboot. Without it, pin settings are fixed at flash time and changing them means editing NVIDIA's Pinmux spreadsheet and reflashing.
 
@@ -321,7 +294,7 @@ fdtget base.dtb /pwm@3280000 status
 fdtget merged.dtb /pwm@3280000 status
 ```
 
-Expected result: the first `fdtget` prints `disabled` and the second prints `okay`. Compiling `base.dts` without `-@` makes `fdtoverlay` fail, because the overlay cannot find the `pwm1` label; this is the label problem described in the dtc section.
+Expected result: the first `fdtget` prints `disabled` and the second prints `okay`. Compiling `base.dts` without `-@` makes `fdtoverlay` fail, because the overlay cannot find the `pwm1` label; this is the label problem described in [Compiling it: dtc](#compiling-it-dtc).
 
 These commands were not run while writing this note: `device-tree-compiler` could not be installed in the authoring environment.
 
