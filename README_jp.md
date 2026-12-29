@@ -35,7 +35,6 @@
 
 - 共有設定は`.claude/settings.json`にあります。読み取り系のGitコマンドと検証コマンドをあらかじめ許可し、Claudeがターンを終えるときに`Stop` hookでドキュメントの検証を実行します。
 - 個人用の上書き設定は`.claude/settings.local.json`か`CLAUDE.local.md`に書きます。どちらもGitの追跡対象外です。
-- プロジェクトのスキルはスラッシュコマンドで実行します。たとえば`/learning-note`は日英の学習ノートを作成・更新します。詳しくは[手順](.claude/skills/learning-note/SKILL_jp.md)（[English](.claude/skills/learning-note/SKILL.md)）を参照してください。
 
 ## 検証
 
@@ -59,7 +58,7 @@
 
 ```text
 dev-lab/
-├── .claude/              Claude Codeの設定とプロジェクトのスキル
+├── .claude/              Claude Codeの設定
 ├── .github/workflows/    GitHub Actionsの検証
 ├── learning/<topic>/     学習ノート（テーマごとに英語・日本語の組）
 ├── projects/<name>/      アプリケーション（それぞれREADMEの組を持つ）
@@ -68,4 +67,4 @@ dev-lab/
 └── README.md             このファイルの英語版（日本語: README_jp.md）
 ```
 
-- 命名と配置のルールは[配置と命名](CLAUDE_jp.md#配置と命名)を参照してください。
+- 命名と配置のルールは[配置](CLAUDE_jp.md#配置)を参照してください。
