@@ -4,6 +4,12 @@
 
 What a device tree is, how its source and binary forms relate, how an overlay changes it without rebuilding the whole tree, and how Jetson AGX Orin loads both at boot. The last sections connect this to the 40-pin header pin settings (for example PWM) and to camera (MIPI CSI-2) configuration.
 
+In short:
+
+- A device tree is a parts list and wiring table for the board. The kernel reads it at boot to know which hardware exists.
+- An overlay is a small patch to that table, for example "turn on this PWM controller".
+- On Jetson, `jetson-io` can create overlays for common 40-pin header functions. Changes take effect after a reboot.
+
 Terms used below:
 
 - **Device tree:** a tree of named nodes with named properties that describes hardware the kernel cannot discover on its own: which controllers exist, their register addresses, interrupts, clocks, and how pins are used.
@@ -51,6 +57,16 @@ flowchart LR
 ```
 
 Read the diagram from left to right. Source files are compiled by `dtc` into binaries, the binaries are stored on the Jetson, the boot firmware picks a base DTB and applies any overlays, and the kernel receives one merged tree. The kernel creates a device for every enabled node, and a driver whose `compatible` list matches binds to it and exposes device nodes. The dotted arrow is a view: you can read the tree the kernel actually got, but you cannot change hardware by writing there.
+
+The smallest useful overlay changes one property:
+
+| Stage | Contents of the `pwm1` node |
+|---|---|
+| Base DTB | `status = "disabled"` (other properties omitted) |
+| Overlay | `&pwm1 { status = "okay"; };` |
+| Merged tree | `status = "okay"`; every other property stays as in the base |
+
+The kernel sees only the merged tree, so it creates the PWM device. [The offline example](#example-merging-an-overlay-offline) runs the same change with real commands.
 
 Main points:
 

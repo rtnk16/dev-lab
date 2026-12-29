@@ -4,6 +4,12 @@
 
 Claude Code、Codex、GitHub Copilot CLIを活用するために、何がどこで動き、どんな情報を渡し、どこをカスタマイズできるかを整理します。図はこのMarkdown内のMermaidで記述し、GitHubでそのまま表示できます。
 
+要点：
+
+- LLMが行うのは、次に何を言うか・何をするかを決めることだけです。ループを回し、ツールで操作を実行するのは、Harnessという通常のプログラムです。
+- LLMが知っているのは、Harnessが入力（コンテキスト）に入れた情報だけです。まだ読み込んでいないファイルの中身は知りません。
+- カスタマイズは2種類あります。情報を与えるもの（Instructions・Skills）と、動くコードを追加するもの（Hooks・MCPサーバー・Mods・Extensions）です。選び方は[3章](#3-カスタマイズ方法の選び方)にまとめています。
+
 ## 1. 全体像
 
 ```mermaid
@@ -200,3 +206,20 @@ flowchart TB
 この2つは別の入口です。App Serverはアプリからの要求を受け、イベントや結果をやり取りします。TypeScript SDKはCLIを包むライブラリで、CIなどからタスクを実行できます。自作アプリとCodexのランタイムは、それぞれを起動したホストで動きます。CodexにもInstructions、Skills、Hooks、MCPがあり、SDK連携はランタイムを利用する追加の方法です。
 
 [Codex App Server](https://learn.chatgpt.com/docs/app-server)、[Codex TypeScript SDK](https://github.com/openai/codex/blob/main/sdk/typescript/README.md)を参照してください。Claude CodeとCopilotにもアプリ連携用SDKがあります：[Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview)、[GitHub Copilot SDK](https://github.com/github/copilot-sdk)。
+
+## 3. カスタマイズ方法の選び方
+
+やりたいことから選びます。名称や対応状況は製品ごとに異なるため、作る前に2章とリンク先の公式資料を確認してください。
+
+| やりたいこと | 使うもの | 例 |
+| --- | --- | --- |
+| 一度だけ依頼する | Prompt | 「このバグを直して、テストして」 |
+| プロジェクトのルールを毎回守ってほしい | Instructions | 「ビルドはCMake、テストはCTestを使う」 |
+| 複数の手順を、必要なときに再利用する | Skill | バグの再現・調査・修正・検証 |
+| LLMの判断に頼らず、対象のイベントのたびに処理を動かす | Hook | 編集のたびにC++ファイルを整形する |
+| エージェントから外部のシステムを使う | MCPサーバー | 社内Issueを検索する |
+| 作業の一部を別のコンテキストに任せる | サブエージェント | コードをレビューし、指摘だけを返す |
+| エージェント自体のUIや動作を変える | Mod・CLI Extension | テスト状況のパネルを表示する |
+| 自作プログラムからエージェントを使う | SDK・App Server | CIからタスクを実行する |
+
+InstructionsとHookのどちらでもよさそうなときは、「その処理が抜けたら困るか」で考えます。InstructionsはLLMへの指示で、実行を強制しません。必ず動かしたい処理にはHookを使います。

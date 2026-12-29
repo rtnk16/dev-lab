@@ -4,6 +4,12 @@
 
 Understand what runs where, what information moves between components, and where to customize Claude Code, Codex, and GitHub Copilot CLI. The diagrams are Mermaid blocks embedded in this Markdown file and can be viewed directly on GitHub.
 
+In short:
+
+- The LLM only decides what to say or do next. The harness, an ordinary program, runs the loop and carries out the actions through tools.
+- The LLM knows only what the harness puts in its input (the context). A file that nobody has read is unknown to it.
+- Customization is of two kinds: give information (Instructions, Skills) or add running code (Hooks, MCP servers, Mods, Extensions). [Section 3](#3-choosing-a-customization-mechanism) helps you choose.
+
 ## 1. Overall architecture
 
 ```mermaid
@@ -200,3 +206,20 @@ flowchart TB
 These are separate entry points. App Server accepts requests from an app and exchanges events and results. The TypeScript SDK wraps the CLI for programmatic work, such as a CI task. Your application and the Codex runtime run on the hosts where they are launched. Codex also supports Instructions, Skills, Hooks, and MCP; SDK integration is an additional way to use the runtime.
 
 See [Codex App Server](https://learn.chatgpt.com/docs/app-server) and the [Codex TypeScript SDK](https://github.com/openai/codex/blob/main/sdk/typescript/README.md). Claude Code and Copilot also have application-integration SDKs: [Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview), [GitHub Copilot SDK](https://github.com/github/copilot-sdk).
+
+## 3. Choosing a customization mechanism
+
+Start from what you want to do. Names and support differ between products, so check section 2 and the linked documentation before you build.
+
+| What you want | Use | Example |
+| --- | --- | --- |
+| Ask for something once | Prompt | "Fix this bug and test it" |
+| Have project rules followed every time | Instructions | "Build with CMake; run tests with CTest" |
+| Reuse a multi-step procedure when it is needed | Skill | Reproduce, investigate, fix, and verify a bug |
+| Run a process on every matching event, without relying on the LLM's decision | Hook | Format a C++ file after each edit |
+| Let the agent use an external system | MCP server | Search the internal issue tracker |
+| Hand part of the work to a separate context | Subagent | Review code and return only the findings |
+| Change the agent's own UI or behavior | Mod or CLI Extension | Show a test status panel |
+| Use an agent from your own program | SDK or App Server | Run a task from CI |
+
+When Instructions and a Hook both seem to fit, ask what happens if the step is skipped. Instructions guide the LLM but do not enforce anything; for a step that must always run, use a Hook.

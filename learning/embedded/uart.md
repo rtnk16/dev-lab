@@ -4,6 +4,12 @@
 
 How a UART sends and receives serial data, what each pin does, how flow control and physical layers such as RS-232 and RS-485 relate to it, and how to use and debug serial ports on Linux, with Jetson AGX Orin as the example platform.
 
+In short:
+
+- A UART connects two devices one-to-one. Cross the data wires (TX to RX in both directions) and share ground.
+- There is no clock wire, so both sides must be set to the same baud rate and frame format in advance. If the baud rates differ, you see garbage characters.
+- UART defines only the order of the bits. The voltage depends on the physical layer, so never connect an RS-232 port directly to a 3.3 V logic pin.
+
 Terms used below:
 
 - **UART (Universal Asynchronous Receiver-Transmitter):** the hardware block that converts bytes to a serial bit stream and back. "Asynchronous" means there is no shared clock wire; both sides agree on the bit rate in advance.
@@ -96,6 +102,8 @@ RX     ‾‾‾‾\_______________X=========X====
 The receiver waits for the falling edge of the start bit, then samples each bit near its middle. Typical UARTs run an internal clock at 16 times the baud rate (16x oversampling) to find the middle accurately and to reject short glitches.
 
 Because there is no shared clock, timing errors add up across the frame. By the last bit the sample point must still be inside that bit, so the **combined baud rate error of both sides should stay below about 2 to 3 percent** for 8N1. A UART clock that cannot divide exactly to the requested rate, or an uncalibrated RC oscillator on a microcontroller, is a common cause of garbage characters at high rates.
+
+Where the limit comes from: the middle of the stop bit is 9.5 bit times after the first falling edge, and the sample may drift by at most half a bit. That gives 0.5 / 9.5 ≈ 5 percent in theory. Edge detection steps, slow edges, and noise use up part of it, which leaves the practical 2 to 3 percent.
 
 ### Errors and special conditions
 

@@ -4,6 +4,12 @@
 
 How USB connects hosts and devices, what each pin on USB 2.0, USB 3.x, and USB Type-C connectors does, how a device is detected and enumerated, and how to use and debug USB on Linux, with Jetson AGX Orin as the example platform.
 
+In short:
+
+- The host is always in charge. A device sends data only when the host asks.
+- When a device is plugged in, the host asks what it is (enumeration), then loads a matching driver.
+- The connector shape does not tell you the speed. A Type-C port may support only USB 2.0, and a USB 3 port contains two separate buses: USB 2.0 and SuperSpeed.
+
 Terms used below:
 
 - **Host:** the side that controls the bus and schedules every transfer (a PC, or Jetson in host mode).

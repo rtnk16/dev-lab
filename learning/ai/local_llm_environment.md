@@ -2,6 +2,15 @@
 
 [日本語](local_llm_environment_jp.md) · [Repository](../../README.md)
 
+In short:
+
+- **Memory decides whether a model runs.** Add up the model weights, the KV cache (working memory for the conversation), and some headroom, and check that the total fits in VRAM.
+- **Memory bandwidth strongly affects speed.** Between two GPUs that both fit the model, the one with higher bandwidth usually generates text faster for a single user.
+- **If you are starting out,** try an 8B–14B quantized model with Ollama on a 12–16GB GPU.
+- **Where to read:** sections 1–3 to learn the basics, section 11 to compare configurations, and section 12 to try it. Use sections 5, 6, and 10 as reference tables.
+
+About this guide:
+
 - **Purpose:** choose hardware, software, and open-weight models for inference on a personal computer, workstation, or on-premises server.
 - **Documentation date:** 2026-11-05. **Source snapshot:** official materials checked on 2026-11-04 during the research for this note.
 - This is a selection guide with representative examples, not a complete product catalog or a report of GPU benchmarks performed in this repository.
@@ -134,6 +143,21 @@ KV bytes ≈ 2 [keys and values]
 - For MoE, use the **total parameter count** to budget fully resident weights, not only active parameters.
 - CPU-only inference is possible with enough RAM; CPU compute and memory bandwidth determine its practicality.
 - Offloading allows larger models to run but introduces CPU-side work or transfers that can limit speed.
+
+### 3.4 Worked Example: Does an 8B Model Fit in 8GB?
+
+This adds up the numbers from 3.1 and 3.2 for one user with 8K context:
+
+| Item | Estimate | Basis |
+| --- | ---: | --- |
+| Weights | 5.2GB | Q4_K_M download size of `qwen3:8b` |
+| KV cache | about 1.1GB | 1GiB for 8,192 tokens in the illustrative model of 3.2, not Qwen3's actual configuration |
+| Buffers and overhead | about 1GB | Assumed for this example |
+| **Total** | **about 7.3GB** | |
+
+- An 8GB GPU is just enough, with little left for the display or other applications. A 12GB GPU is comfortable.
+- At 32K context, the KV cache alone grows to about 4.3GB and the total to about 10.5GB. The same model no longer fits in 8GB.
+- This is arithmetic, not a measurement. Check actual usage with the engine's display or `nvidia-smi`.
 
 ## 4. Performance and Bandwidth
 

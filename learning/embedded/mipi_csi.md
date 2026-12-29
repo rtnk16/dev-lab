@@ -4,6 +4,12 @@
 
 How MIPI CSI-2 carries image data from a camera sensor to a processor, what each pin on a CSI-2 camera connector does, how the D-PHY and C-PHY physical layers and the CSI-2 packet layer work, and how CSI-2 cameras are brought up on Jetson AGX Orin.
 
+In short:
+
+- A CSI-2 camera uses two separate paths: fast one-way lanes carry the image, and a slow I2C bus carries the settings.
+- The sensor decides the resolution, format, and lane rate. The receiver must be configured to match; it does not adapt on its own.
+- If no image arrives, check in this order: power, clock, and reset; then I2C; then the lanes and the sensor mode settings.
+
 Terms used below:
 
 - **MIPI Alliance:** the industry group that publishes the CSI-2, DSI, D-PHY, C-PHY, and I3C specifications. The full specifications are available to members.

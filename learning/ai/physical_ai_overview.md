@@ -4,6 +4,12 @@
 
 A one-page map of physical AI: how a robot turns sensor data into motion through perception, planning, and control, and where newer ideas such as vision-language-action (VLA) models, world models, and sim-to-real transfer fit. It is written for engineers who know software or embedded systems and want a base for later, more detailed notes. Facts were checked against the sources listed at the end in December 2026; model names and numbers change quickly, so recheck them before relying on them.
 
+In short:
+
+- Physical AI is AI that acts in the real world. A robot repeats four steps: sense, understand, decide, and move.
+- The classic approach builds each step separately. A VLA model instead learns to go from camera images and an instruction to motion in one model.
+- World models and simulation are mainly practice grounds: they produce training data and test the robot before it moves for real.
+
 Terms used below:
 
 - **Physical AI:** AI that lets a machine perceive, understand, and act in the physical world, such as a factory robot, a humanoid, or a self-driving car. NVIDIA uses this term; robotics research often says *embodied AI*.

@@ -6,6 +6,18 @@ A personal workspace for learning, experimentation, and development.
 
 ## Contents
 
+### Where to Start
+
+Every learning note opens with a short summary, so you can read only that part first and decide whether to go deeper.
+
+| What you want | Read in this order |
+| --- | --- |
+| Use AI coding agents well | [AI agent architecture](learning/ai/agent_architecture.md) |
+| Run an LLM on your own machine | [Local LLM inference environments](learning/ai/local_llm_environment.md), sections 1–3, then 11 and 12 |
+| Get the big picture of robots and AI | [Physical AI overview](learning/ai/physical_ai_overview.md) |
+| Connect sensors or devices to a Jetson | [Jetson AGX Orin peripherals](learning/embedded/jetson_agx_orin_peripherals.md) → the note for your interface |
+| Enable pins or a camera on a Jetson | [Device tree and overlays](learning/embedded/device_tree.md) → [MIPI CSI-2](learning/embedded/mipi_csi.md) for cameras |
+
 ### AI Learning Guides
 
 - [Local LLM inference environments](learning/ai/local_llm_environment.md) ([日本語](learning/ai/local_llm_environment_jp.md)) — GPU/VRAM/bandwidth, RTX and DGX examples, inference engines, open-weight models, and setup examples.
