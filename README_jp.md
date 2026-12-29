@@ -6,6 +6,18 @@
 
 ## 内容
 
+### どこから読むか
+
+どの学習ノートも冒頭に短い要点があります。まずそこだけを読み、続きを読むかどうかを決められます。
+
+| やりたいこと | 読む順番 |
+| --- | --- |
+| AIコーディングエージェントを使いこなす | [AIエージェントのアーキテクチャ](learning/ai/agent_architecture_jp.md) |
+| 自分のマシンでLLMを動かす | [ローカルLLMの推論環境](learning/ai/local_llm_environment_jp.md)の1〜3章、次に11・12章 |
+| ロボットとAIの全体像をつかむ | [フィジカルAIの全体像](learning/ai/physical_ai_overview_jp.md) |
+| Jetsonにセンサーや機器をつなぐ | [Jetson AGX Orinのペリフェラル](learning/embedded/jetson_agx_orin_peripherals_jp.md) → 使うインターフェースのノート |
+| Jetsonでピンやカメラを有効にする | [デバイスツリーとオーバーレイ](learning/embedded/device_tree_jp.md) → カメラなら[MIPI CSI-2](learning/embedded/mipi_csi_jp.md) |
+
 ### AI学習ガイド
 
 - [ローカルLLMの推論環境](learning/ai/local_llm_environment_jp.md)（[English](learning/ai/local_llm_environment.md)）— GPU・VRAM・帯域、RTX・DGXの具体例、推論エンジン、オープンウェイトモデル、導入例を解説します。

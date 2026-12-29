@@ -4,6 +4,12 @@
 
 A map of the peripherals on NVIDIA Jetson AGX Orin, for embedded engineers who know microcontroller peripherals and want to know where each interface lives, which Linux driver handles it, and how to reach it from user space. The examples assume the Jetson AGX Orin Developer Kit with JetPack 6 (Jetson Linux R36). Pin assignments and device numbers can change between carrier boards and releases, so treat the tables as a starting point and confirm them on your board.
 
+In short:
+
+- An application does not write peripheral registers. It opens a file such as `/dev/i2c-1` or uses a library, and a Linux driver does the rest.
+- For a signal to reach a connector, three things must agree: the module has the controller, the carrier board wires it out, and the pinmux and device tree enable it.
+- You do not need to read everything. Pick an interface from [Choosing an interface](#choosing-an-interface), then jump to its section.
+
 Terms used below:
 
 - **SoC (System on Chip):** the Orin chip itself: CPU, GPU, and peripheral controllers on one die.
@@ -78,6 +84,21 @@ Module capabilities from the Jetson AGX Orin Series Technical Brief v1.2 and Dat
 Earlier brief revisions (v1.0 and v1.1) listed four 10GbE (XFI) interfaces and UFS. Revision v1.2 reduced MGBE to one interface and removed UFS support. Old forum posts or articles can still show the earlier values.
 
 Detailed notes on individual interfaces: [I2C](i2c.md), [SPI](spi.md), [UART](uart.md), [USB](usb.md), and [MIPI CSI-2](mipi_csi.md). Each explains the mechanism, the pins and their roles, and how to use the interface on Linux.
+
+## Choosing an interface
+
+A device's datasheet usually fixes the interface. When you do have a choice, start here:
+
+| What you want to do | Start with | Why |
+|---|---|---|
+| Turn something on or off, read a button | [GPIO](#gpio) | One pin per signal, no protocol |
+| Read several slow sensors with few wires | [I2C](#i2c) | Two shared wires; devices are selected by address |
+| Move data quickly to a nearby chip (ADC, display, flash) | [SPI](#spi) | Faster than I2C, but needs one CS wire per device |
+| Talk to one GPS, modem, or microcontroller | [UART](#uart) | One-to-one and simple |
+| Connect motor drivers or controllers over a longer, noisy cable | [CAN](#can) | Differential bus with error detection; needs an external transceiver |
+| Control motor speed, a servo, or brightness | [PWM](#pwm) | The pulse width carries the value |
+| Attach an off-the-shelf device | [USB](#usb) | Hot-plug, and standard drivers often exist |
+| Bring in camera video with low overhead | [MIPI CSI-2](#mipi-csi-2-camera) | Connects directly to the camera hardware in the SoC |
 
 ## Developer Kit connectors
 

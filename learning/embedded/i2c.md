@@ -4,6 +4,12 @@
 
 How the I2C bus works, what each pin does, and how to use and debug it on Linux, with Jetson AGX Orin as the example platform. The audience is embedded engineers who have used I2C sensors but want to understand the bus at the signal level.
 
+In short:
+
+- I2C connects many low-speed chips with two shared wires. The controller calls a chip by its address, and only that chip answers.
+- Devices can only pull a wire low; pull-up resistors bring it back high. Missing or weak pull-ups are therefore a typical cause of trouble.
+- To read a register, the controller first writes the register number, then reads the value.
+
 Terms used below:
 
 - **Controller / target:** the device that drives the clock and starts transfers, and the device that responds to an address. Older documents call them master and slave.
@@ -111,6 +117,8 @@ sequenceDiagram
     T-->>C: Data byte
     C->>T: NACK (last byte), STOP
 ```
+
+A read has two halves because the target must first be told which register you want. The first half writes the register number (`0x05`), and the second half, after the repeated START, reads the value stored there.
 
 The controller ends a read with NACK to tell the target that no more bytes are needed, then sends STOP.
 

@@ -4,6 +4,12 @@
 
 How the SPI bus works, what each pin does, how the four clock modes differ, and how to use and debug SPI on Linux, with Jetson AGX Orin as the example platform. The audience is embedded engineers who want to understand SPI at the signal level.
 
+In short:
+
+- SPI is a fast bus that selects a chip with a dedicated chip-select (CS) wire instead of an address.
+- Sending and receiving always happen together. To read, the controller sends dummy bytes and collects what comes back.
+- If communication fails, first check the wiring direction (MOSI/MISO), the clock mode (0 to 3), and that CS stays low for the whole transaction.
+
 Terms used below:
 
 - **Controller / peripheral:** the device that generates the clock and selects a device, and the device that responds. Older documents call them master and slave.
@@ -97,6 +103,13 @@ MISO  ====X (ignored)  ...      X data byte ...     X====
 ```
 
 Many sensors use the top bit of the first byte for read (1) or write (0), and the rest for the register address. The controller keeps CS low for the whole transaction. Ending CS too early (between the command and the dummy bytes) aborts the command on most devices.
+
+For example, reading register `0x0F` from such a sensor takes two bytes. The register value `0x33` is made up for this example:
+
+| Byte | Controller sends (MOSI) | Controller receives (MISO) |
+|---|---|---|
+| 1 | `0x8F` (read bit `0x80` + register `0x0F`) | Meaningless; discard it |
+| 2 | `0x00` (dummy) | `0x33`, the register value |
 
 ### The four SPI modes
 
